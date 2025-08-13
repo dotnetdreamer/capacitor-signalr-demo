@@ -6,7 +6,12 @@ namespace web.Hubs
     {
         public async Task SendMessage(string user, string message)
         {
-            await Clients.All.SendAsync("ReceiveMessage", user, message);
+            // Option 1: Send to all clients except the sender to avoid duplicates
+            await Clients.Others.SendAsync("ReceiveMessage", user, message);
+            
+            // Option 2: If you want the sender to also receive the message (for consistency)
+            // Use Clients.All.SendAsync("ReceiveMessage", user, message); instead
+            // But then handle duplicates on the client side
         }
 
         public async Task JoinGroup(string groupName)

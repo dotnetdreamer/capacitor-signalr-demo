@@ -106,6 +106,16 @@ export class HomePage implements OnInit {
     try {
       console.log('Sending message:', this.newMessage, 'from user:', this.currentUser);
       
+      // Add the message locally first (since hub now uses Clients.Others)
+      const chatMessage: ChatMessage = {
+        id: Date.now().toString(),
+        user: this.currentUser,
+        message: this.newMessage,
+        timestamp: new Date(),
+        isOwnMessage: true
+      };
+      this.messages.push(chatMessage);
+      
       // Call the SendMessage method on the ChatHub
       await CapacitorSignalR.invoke({
         methodName: 'SendMessage',
