@@ -1,0 +1,105 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      SignalR Chat Demo
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">
+        SignalR Chat Demo
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- SignalR Connection Status -->
+  <ion-item>
+    <ion-label>
+      <h2>Connection Status</h2>
+      <p [style.color]="getConnectionStateColor()">{{ getConnectionStateText() }}</p>
+      @if (connectionId) {
+        <p><small>Connection ID: {{ connectionId }}</small></p>
+      }
+      @if (connectionError) {
+        <p style="color: red;"><small>Error: {{ connectionError }}</small></p>
+      }
+    </ion-label>
+    @if (connectionState === ConnectionState.DISCONNECTED) {
+      <ion-button slot="end" (click)="reconnect()">Connect</ion-button>
+    } @else if (connectionState === ConnectionState.CONNECTED) {
+      <ion-button slot="end" color="danger" (click)="disconnect()">Disconnect</ion-button>
+    }
+  </ion-item>
+
+  <!-- User Information -->
+  <ion-item button (click)="updateUsername()">
+    <ion-icon name="person" slot="start"></ion-icon>
+    <ion-label>
+      <h3>Username: {{ currentUser }}</h3>
+      <p>Tap to change username</p>
+    </ion-label>
+  </ion-item>
+
+  <!-- Chat Messages -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Chat Messages</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="messages-container">
+        @if (messages.length === 0) {
+          <p style="text-align: center; color: #666; font-style: italic;">No messages yet. Send a message to get started!</p>
+        }
+        
+        @for (msg of messages; track msg.id) {
+          <div class="message" [class.own-message]="msg.isOwnMessage" [class.other-message]="!msg.isOwnMessage">
+            <div class="message-header">
+              <strong>{{ msg.user }}</strong>
+              <small>{{ msg.timestamp.toLocaleTimeString() }}</small>
+            </div>
+            <div class="message-content">
+              {{ msg.message }}
+            </div>
+          </div>
+        }
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Send Message -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Send Message</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-textarea
+          [(ngModel)]="newMessage"
+          placeholder="Type your message here..."
+          rows="3"
+          [disabled]="connectionState !== ConnectionState.CONNECTED"
+          (keydown)="onKeyDown($event)"
+        ></ion-textarea>
+      </ion-item>
+      <ion-button
+        expand="block"
+        (click)="sendMessage()"
+        [disabled]="connectionState !== ConnectionState.CONNECTED || !newMessage.trim()"
+      >
+        <ion-icon name="send" slot="start"></ion-icon>
+        Send Message
+      </ion-button>
+      <p style="font-size: 12px; color: #666; text-align: center; margin-top: 8px;">
+        Press Ctrl+Enter to send
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
