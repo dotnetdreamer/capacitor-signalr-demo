@@ -58,7 +58,7 @@ export class HomePage implements OnInit {
       // Attempt to connect
       console.log('Attempting to connect to SignalR hub...');
       const connectionInfo = await CapacitorSignalR.create({
-        url: 'http://172.25.176.1:5236/chatHub',
+        url: 'http://192.168.50.153:5236/chatHub',
         
         // Logging configuration
         logLevel: 'Information',
@@ -140,13 +140,13 @@ export class HomePage implements OnInit {
 
   private async setupEventListeners() {
     // Connection state changes
-    await CapacitorSignalR.addListener('onConnectionStateChanged', (state) => {
+    await CapacitorSignalR.addListener('onConnectionStateChanged', (state: { state: any; }) => {
       console.log('Connection state changed:', state.state);
       this.connectionState = state.state;
     });
 
     // Connection closed
-    await CapacitorSignalR.addListener('onClosed', (error) => {
+    await CapacitorSignalR.addListener('onClosed', (error: { error: string | undefined; }) => {
       console.log('Connection closed:', error?.error);
       this.connectionState = ConnectionState.DISCONNECTED;
       if (error?.error) {
@@ -155,13 +155,13 @@ export class HomePage implements OnInit {
     });
 
     // Reconnecting
-    await CapacitorSignalR.addListener('onReconnecting', (error) => {
+    await CapacitorSignalR.addListener('onReconnecting', (error: { error: any; }) => {
       console.log('Reconnecting...', error?.error);
       this.connectionState = ConnectionState.RECONNECTING;
     });
 
     // Reconnected
-    await CapacitorSignalR.addListener('onReconnected', (info) => {
+    await CapacitorSignalR.addListener('onReconnected', (info: { connectionId: string | undefined; }) => {
       console.log('Reconnected:', info.connectionId);
       this.connectionId = info.connectionId;
       this.connectionState = ConnectionState.CONNECTED;
@@ -169,7 +169,7 @@ export class HomePage implements OnInit {
     });
 
     // Message received - This is the key listener for chat messages
-    await CapacitorSignalR.addListener('onReceive', (event) => {
+    await CapacitorSignalR.addListener('onReceive', (event: { eventName: string; data: any; }) => {
       console.log('Received SignalR event:', event.eventName, event.data);
       
       if (event.eventName === 'ReceiveMessage') {
