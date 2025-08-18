@@ -48,9 +48,11 @@ Open a **new terminal** and run:
 ```bash
 cd mobile
 npm install
-npm run build
+npm run build or ionic capacitor run android --livereload --external --host=0.0.0.0
 npx cap sync
 ```
+
+Now go to `home.page.ts` and change the url to your ip address i.e inside setupSignalRConnection() e.g **http://0.0.0.0:5236/chatHub** to **http://192.168.1.130:5236/chatHub**
 
 ### 4. Configure the Connection URL
 
