@@ -2,6 +2,8 @@
 
 A complete real-time chat application demonstrating the [Capacitor SignalR Plugin](https://github.com/dotnetdreamer/capacitor-signalr) in action.
 
+https://github.com/user-attachments/assets/f43ab341-74df-44f7-9ac0-761537fd93d6
+
 ## 🌟 What's Included
 
 - **ASP.NET Core SignalR Backend** - Real-time hub implementation
