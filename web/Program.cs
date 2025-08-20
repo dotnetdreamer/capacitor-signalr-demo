@@ -1,4 +1,5 @@
 using web.Hubs;
+using web.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,9 @@ app.UseRouting();
 
 // Use CORS
 app.UseCors("CorsPolicy");
+
+// Add SignalR header middleware
+app.UseSignalRHeaders();
 
 app.UseAuthorization();
 

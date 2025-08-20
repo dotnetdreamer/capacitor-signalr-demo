@@ -71,8 +71,11 @@ export class HomePage implements OnInit {
         // Transport support
         transport: TransportType.ALL,
         
-        // Headers
-        headers: { 'Authorization': 'Bearer token' }
+        // Use accessToken to pass authentication and custom data
+        accessToken: 'Bearer your-token-here|custom-value-from-mobile',
+        
+        // Headers are still sent during negotiation but won't be visible in hub
+        headers: { 'X-Custom-Header': 'some-value' }
       });
       
       this.connectionId = connectionInfo.connectionId;
