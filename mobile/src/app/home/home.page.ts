@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { RefresherCustomEvent, IonHeader, IonToolbar, IonTitle, IonContent, IonRefresher, IonRefresherContent, IonButton, IonItem, IonLabel, IonCard, IonCardHeader, IonCardContent, IonCardTitle, IonTextarea, IonIcon } from '@ionic/angular/standalone';
@@ -25,6 +25,7 @@ export interface ChatMessage {
 })
 export class HomePage implements OnInit {
   private data = inject(DataService);
+  private cdr = inject(ChangeDetectorRef);
   
   // Make ConnectionState accessible in template
   readonly ConnectionState = ConnectionState;
@@ -58,7 +59,7 @@ export class HomePage implements OnInit {
       // Attempt to connect
       console.log('Attempting to connect to SignalR hub...');
       const connectionInfo = await CapacitorSignalR.create({
-        url: 'http://192.168.50.153:5236/chatHub',
+        url: 'http://10.205.111.186:5236/chatHub',
         
         // Logging configuration
         logLevel: 'Information',
@@ -143,6 +144,7 @@ export class HomePage implements OnInit {
     await CapacitorSignalR.addListener('onConnectionStateChanged', (state: { state: any; }) => {
       console.log('Connection state changed:', state.state);
       this.connectionState = state.state;
+      this.cdr.detectChanges();
     });
 
     // Connection closed
@@ -152,12 +154,14 @@ export class HomePage implements OnInit {
       if (error?.error) {
         this.connectionError = error.error;
       }
+      this.cdr.detectChanges();
     });
 
     // Reconnecting
     await CapacitorSignalR.addListener('onReconnecting', (error: { error: any; }) => {
       console.log('Reconnecting...', error?.error);
       this.connectionState = ConnectionState.RECONNECTING;
+      this.cdr.detectChanges();
     });
 
     // Reconnected
@@ -166,6 +170,7 @@ export class HomePage implements OnInit {
       this.connectionId = info.connectionId;
       this.connectionState = ConnectionState.CONNECTED;
       this.connectionError = undefined;
+      this.cdr.detectChanges();
     });
 
     // Message received - This is the key listener for chat messages
@@ -179,6 +184,9 @@ export class HomePage implements OnInit {
       } else if (event.eventName === 'UserDisconnected') {
         this.handleUserDisconnected(event.data);
       }
+      
+      // Trigger change detection after handling any received event
+      this.cdr.detectChanges();
     });
   }
 
@@ -268,8 +276,8 @@ export class HomePage implements OnInit {
   }
 
   onKeyDown(event: KeyboardEvent) {
-    // Send message on Ctrl+Enter
-    if (event.key === 'Enter' && event.ctrlKey) {
+    // Send message on Enter
+    if (event.key === 'Enter') {
       event.preventDefault();
       this.sendMessage();
     }
